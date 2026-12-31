@@ -3796,7 +3796,7 @@ fn reads_see_the_last_version_while_a_write_merges() {
     let before = expected_scan(&model, ALL);
     let ops = rewrite_all();
     let mut batch = batch_of(&ops);
-    let mut write = Box::pin(store.db.write(&mut batch));
+    let mut write = pin!(store.db.write(&mut batch));
     // The write pauses before it reads or writes anything, normalizing its batch.
     let io = store.disk.ops();
     assert!(poll_once(write.as_mut()).is_pending());
@@ -3872,7 +3872,7 @@ fn a_merge_counts_scattered_operations_as_more_work() {
         store.db.set_merge_slice(Some(32));
         let ops: Vec<_> = order.iter().map(|&i| put_op(i, 2)).collect();
         let mut batch = batch_of(&ops);
-        let mut write = Box::pin(store.db.write(&mut batch));
+        let mut write = pin!(store.db.write(&mut batch));
         pause_merging(&store.db, write.as_mut());
         while store.db.tree().merging() {
             assert!(poll_once(write.as_mut()).is_pending());
